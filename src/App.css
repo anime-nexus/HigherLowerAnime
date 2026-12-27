@@ -1,3 +1,9 @@
+:root {
+  --accent: #00fff2;
+  --accent-rgb: 0, 255, 242;
+  --accent-ui: rgba(var(--accent-rgb), 0.82);
+}
+
 html {
   background-color: #0b0b0f;
 }
@@ -83,44 +89,127 @@ body::after {
 }
 
 .container {
-  max-width: 900px;
+  width: min(620px, 95vw);
+  align-self: flex-start;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 0.75rem 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
 }
 
-.container h1 {
-  font-size: 1.6rem;
-  margin-bottom: 0.4rem;
+.container.is-gameover {
+  width: min(1020px, 96vw);
+  max-width: 1020px;
+}
+
+/* Cabecera compacta: ← Menú alineado a la izquierda del título */
+.game-header {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.25rem;
+}
+
+.game-header h1 {
+  font-size: 1.55rem;
+  margin: 0;
+}
+
+.btn-back-menu {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: #ccc;
+  background-color: rgba(30, 30, 36, 0.85);
+  border: 1px solid #444;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    color 0.2s,
+    background-color 0.2s,
+    transform 0.1s;
+}
+
+.btn-back-menu:hover:not(:disabled) {
+  border-color: var(--accent-ui);
+  color: var(--accent-ui);
+  background-color: #2a2a2a;
+}
+
+.btn-back-menu:active:not(:disabled) {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.btn-back-menu:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .container > p {
   color: #aaa;
-  margin-bottom: 0.4rem;
+  margin: 0.15rem 0;
 }
 
-.streak {
-  font-size: 1.2rem;
-  font-weight: bold;
-  color: #00fff2d0;
-  margin-top: 0.5rem;
-}
-
-.duel {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-  margin-top: 1rem;
-}
-
-.vs {
-  font-size: 1.6rem;
-  font-weight: bold;
+.container p[role='status'] {
+  padding: 5rem 1rem;
   color: #aaa;
 }
 
+/* Racha tipo insignia con pop en el número */
+.container .streak-badge {
+  display: inline-block;
+  margin-top: 0.25rem;
+  padding: 0.22rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--accent-rgb), 0.45);
+  background: rgba(var(--accent-rgb), 0.08);
+  color: var(--accent-ui);
+  font-weight: bold;
+}
+
+.streak-value {
+  display: inline-block;
+  animation: streakPop 0.35s ease;
+}
+
+/* Duelo y VS circular */
+.duel {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 1.4rem;
+  margin-top: 0.65rem;
+}
+
+.vs {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid var(--accent-ui);
+  background: rgba(12, 13, 18, 0.85);
+  color: var(--accent-ui);
+  font-size: 1.2rem;
+  font-weight: bold;
+  box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.25);
+  animation: vsPulse 2s ease-in-out infinite;
+}
+
+/* Bloque base para error de la API */
 .game-over {
   margin-top: 2rem;
   display: flex;
@@ -133,12 +222,13 @@ body::after {
   font-size: 1.2rem;
   font-weight: bold;
   color: #ff6b6b;
+  animation: shake 0.4s ease;
 }
 
 .game-over > button {
   padding: 0.7rem 1.5rem;
   font-weight: bold;
-  border-color: #00fff2d0;
+  border-color: var(--accent-ui);
   transition:
     background-color 0.2s,
     transform 0.1s;
@@ -147,4 +237,187 @@ body::after {
 .game-over > button:hover {
   background-color: #3a3a3a;
   transform: scale(1.03);
+}
+
+/* Derrota central entre ambas cartas (ancladas arriba para no bajarse con la tabla) */
+.duel.duel-gameover {
+  align-items: flex-start;
+  gap: 1.2rem;
+}
+
+.duel-gameover > .anime-card {
+  flex-shrink: 0;
+}
+
+.duel-gameover > .anime-card:first-child {
+  animation: slideOutLeft 0.45s ease backwards;
+}
+
+.duel-gameover > .anime-card:last-child {
+  animation: slideOutRight 0.45s ease backwards;
+}
+
+.game-over.game-over-center {
+  margin-top: 0;
+  width: 340px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+  animation: centerReveal 0.4s ease 0.08s backwards;
+}
+
+.game-over.game-over-center > p {
+  margin: 0;
+}
+
+.game-over.game-over-center .game-over-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  width: 100%;
+}
+
+.game-over.game-over-center .game-over-actions button {
+  width: 100%;
+  padding: 0.7rem;
+  font-size: 0.95rem;
+  font-weight: bold;
+  color: #fff;
+  background-color: #1e1e1e;
+  border: 1px solid #444;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s,
+    transform 0.1s;
+}
+
+.game-over.game-over-center .game-over-actions button:hover {
+  background-color: #3a3a3a;
+  transform: scale(1.02);
+}
+
+.game-over.game-over-center .game-over-actions button:active {
+  transform: scale(0.96);
+}
+
+.game-over.game-over-center .game-over-actions .btn-primary {
+  border-color: var(--accent-ui);
+  color: var(--accent-ui);
+  box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.25);
+}
+
+.game-over.game-over-center .high-scores {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+@keyframes vsPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes streakPop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.45);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes slideOutLeft {
+  from {
+    transform: translateX(95px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideOutRight {
+  from {
+    transform: translateX(-95px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes centerReveal {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 900px) {
+  .duel.duel-gameover {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .game-over.game-over-center {
+    order: -1;
+    width: 100%;
+    max-width: 340px;
+  }
+
+  .duel-gameover > .anime-card:first-child,
+  .duel-gameover > .anime-card:last-child {
+    animation: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .game-header {
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .btn-back-menu {
+    position: static;
+    transform: none;
+    align-self: flex-start;
+  }
+
+  .btn-back-menu:active:not(:disabled) {
+    transform: scale(0.95);
+  }
 }

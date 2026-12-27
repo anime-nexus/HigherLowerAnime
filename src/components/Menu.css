@@ -11,16 +11,19 @@
   align-items: center;
   gap: 1.1rem;
   text-align: center;
+  animation: fadeUp 0.45s ease backwards;
 }
 
 .menu-title {
   font-size: 1.7rem;
+  animation: fadeUp 0.4s ease 0.06s backwards;
 }
 
 .menu-difficulties {
   display: flex;
   gap: 0.6rem;
   width: 100%;
+  animation: fadeUp 0.4s ease 0.12s backwards;
 }
 
 .menu-difficulties button {
@@ -30,6 +33,7 @@
   transition:
     background-color 0.2s,
     border-color 0.2s,
+    box-shadow 0.2s,
     transform 0.1s;
 }
 
@@ -38,15 +42,21 @@
   transform: scale(1.02);
 }
 
+.menu-difficulties button:active {
+  transform: scale(0.96);
+}
+
 .menu-difficulties button.active {
-  border-color: #00fff2d0;
-  color: #00fff2d0;
+  border-color: var(--accent-ui);
+  color: var(--accent-ui);
   background-color: #2a2a2a;
+  box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.25);
 }
 
 .menu-description {
   color: #aaa;
   font-size: 0.95rem;
+  animation: fadeUp 0.4s ease 0.18s backwards;
 }
 
 .menu-actions {
@@ -54,6 +64,7 @@
   flex-direction: column;
   gap: 0.6rem;
   width: 100%;
+  animation: fadeUp 0.4s ease 0.24s backwards;
 }
 
 .menu-actions button {
@@ -62,6 +73,9 @@
   font-weight: bold;
   transition:
     background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    box-shadow 0.25s,
     transform 0.1s;
 }
 
@@ -70,13 +84,79 @@
   transform: scale(1.02);
 }
 
+.menu-actions button:active {
+  transform: scale(0.96);
+}
+
+.menu-actions button.active {
+  border-color: var(--accent-ui);
+  color: var(--accent-ui);
+  background-color: #2a2a2a;
+  box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.35);
+}
+
 .menu-actions .menu-play {
-  border-color: #00fff2d0;
-  color: #00fff2d0;
+  position: relative;
+  overflow: hidden;
+  border-color: var(--accent-ui);
+  color: var(--accent-ui);
   font-size: 1.05rem;
+  animation: pulseGlow 2.2s ease-in-out infinite;
+}
+
+.menu-actions .menu-play::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    transparent,
+    rgba(var(--accent-rgb), 0.25),
+    transparent
+  );
+  transition: left 0.55s ease;
+  pointer-events: none;
+}
+
+.menu-actions .menu-play:hover::after {
+  left: 130%;
+}
+
+.menu-actions button.kb-focus {
+  border-color: var(--accent-ui);
+  color: var(--accent-ui);
+  background-color: #2b2b34;
+  outline: 1px solid rgba(var(--accent-rgb), 0.5);
+  outline-offset: 2px;
+  transform: scale(1.02);
 }
 
 .menu .high-scores {
   margin: 0.4rem 0 0;
   max-width: 100%;
+  animation: fadeUp 0.25s ease backwards;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.2);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.5);
+  }
 }

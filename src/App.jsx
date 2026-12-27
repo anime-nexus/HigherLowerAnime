@@ -7,6 +7,7 @@ import { shuffle } from './utils/shuffle.js';
 import Menu from './components/Menu.jsx';
 import { DIFFICULTIES } from './data/difficulties.js';
 import './App.css';
+import ThemePicker from './components/ThemePicker.jsx';
 
 function shufflePages(difficulty) {
   return shuffle(
@@ -21,6 +22,7 @@ export default function App() {
 
   return (
     <>
+      <ThemePicker />
       {isPlaying ? (
         <Game
           key={gameId}
@@ -47,6 +49,14 @@ function Game({ difficulty, onRestart, onBackToMenu }) {
   const [gameOver, setGameOver] = useState(false);
   const [error, setError] = useState(false);
   const loading = useRef(false);
+
+  const [result, setResult] = useState(null); // 'win' | 'lose' | null
+  const [selectedChoice, setSelectedChoice] = useState(null); // 'higher' | 'lower' | null
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    return () => clearTimeout(timerRef.current);
+  }, []);
 
   const currentAnime = deck[index];
   const nextAnime = deck[index + 1];
@@ -84,34 +94,128 @@ function Game({ difficulty, onRestart, onBackToMenu }) {
   }, [deck, index, remaining, pages, gameOver, error, difficulty]);
 
   function handleGuess(choice) {
+    if (result || gameOver) return;
+
     const won =
       choice === 'higher'
         ? nextAnime.score >= currentAnime.score
         : nextAnime.score <= currentAnime.score;
 
-    if (won) {
-      setIndex(index + 1);
-      setStreak(streak + 1);
-    } else {
-      saveHighScore(streak, difficulty);
-      setGameOver(true);
-    }
+    setSelectedChoice(choice);
+    setResult(won ? 'win' : 'lose');
+
+    timerRef.current = setTimeout(() => {
+      if (won) {
+        setResult(null);
+        setSelectedChoice(null);
+        setIndex((current) => current + 1);
+        setStreak((current) => current + 1);
+      } else {
+        saveHighScore(streak, difficulty);
+        setGameOver(true);
+      }
+    }, 650);
   }
 
+  useEffect(() => {
+    function handleKeyDown(e) {
+      
+      if (e.target.closest?.('.theme-picker')) return;
+
+      const key = e.key.toLowerCase();
+
+      if (gameOver && e.key === 'Enter' && !e.repeat) {
+        if (e.target.tagName === 'BUTTON') return;
+        e.preventDefault();
+        onRestart();
+        return;
+      }
+      if (!nextAnime || result || gameOver || error) return;
+
+      if (e.key === 'ArrowUp' || key === 'w') {
+        e.preventDefault();
+        handleGuess('higher');
+      } else if (e.key === 'ArrowDown' || key === 's') {
+        e.preventDefault();
+        handleGuess('lower');
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  });
+
   return (
-    <div className="container">
-      <h1>Modo {DIFFICULTIES[difficulty].label}</h1>
+    <div className={`container ${gameOver ? 'is-gameover' : ''}`}>
+      <div className="game-header">
+        {!gameOver && (
+          <button
+            type="button"
+            className="btn-back-menu"
+            disabled={result !== null}
+            onClick={onBackToMenu}
+          >
+            ← Menú
+          </button>
+        )}
+        <h1>Modo {DIFFICULTIES[difficulty].label}</h1>
+      </div>
+
       <p>¿Cuál tiene mejor puntaje?</p>
-      <p>Racha: {streak}</p>
+      <p className="streak-badge">
+        Racha:{' '}
+        <span key={streak} className="streak-value">
+          {streak}
+        </span>
+      </p>
 
       {nextAnime ? (
-        <div className="duel">
-          <AnimeCard anime={currentAnime} showScore={true} />
-          <span className="vs">VS</span>
+        <div className={`duel ${gameOver ? 'duel-gameover' : ''}`}>
           <AnimeCard
+            key={`left-${streak}`}
+            anime={currentAnime}
+            showScore={true}
+          />
+
+          {gameOver ? (
+            <div className="game-over game-over-center">
+              <p>¡Perdiste, suerte la próxima!</p>
+
+              <audio
+                src="/Audio/derrota.mp3"
+                autoPlay
+                onLoadedMetadata={(e) => {
+                  e.currentTarget.volume = 0.3;
+                }}
+              />
+
+              <div className="game-over-actions">
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={onRestart}
+                >
+                  Nueva partida
+                </button>
+                <button type="button" onClick={onBackToMenu}>
+                  Volver al menú
+                </button>
+              </div>
+
+              <HighScores difficulty={difficulty} />
+            </div>
+          ) : (
+            <span className="vs">VS</span>
+          )}
+
+          <AnimeCard
+            key={`right-${streak}`}
             anime={nextAnime}
             showScore={gameOver}
             onGuess={handleGuess}
+            result={result}
+            selectedChoice={selectedChoice}
+            disabled={result !== null}
           />
         </div>
       ) : (
@@ -124,19 +228,6 @@ function Game({ difficulty, onRestart, onBackToMenu }) {
           <button type="button" onClick={() => setError(false)}>
             Reintentar
           </button>
-        </div>
-      )}
-
-      {gameOver && (
-        <div className="game-over">
-          <p>¡Perdiste, suerte la próxima!</p>
-          <button type="button" onClick={onBackToMenu}>
-            Volver al menú
-          </button>
-          <button type="button" onClick={onRestart}>
-            Nueva partida
-          </button>
-          <HighScores difficulty={difficulty} />
         </div>
       )}
     </div>
