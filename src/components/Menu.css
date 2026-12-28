@@ -125,15 +125,6 @@
   left: 130%;
 }
 
-.menu-actions button.kb-focus {
-  border-color: var(--accent-ui);
-  color: var(--accent-ui);
-  background-color: #2b2b34;
-  outline: 1px solid rgba(var(--accent-rgb), 0.5);
-  outline-offset: 2px;
-  transform: scale(1.02);
-}
-
 .menu .high-scores {
   margin: 0.4rem 0 0;
   max-width: 100%;

@@ -1,57 +1,52 @@
 import { useEffect, useRef, useState } from 'react';
 import './ThemePicker.css';
 
-const DEFAULT_COLOR = '#00fff2';
 const STORAGE_KEY = 'hl-accent-color';
 
 const PRESETS = [
-  { name: 'Cian', value: '#00fff2' },
-  { name: 'Violeta', value: '#b388ff' },
-  { name: 'Fucsia', value: '#ff4da6' },
-  { name: 'Azul', value: '#4da6ff' },
-  { name: 'Dorado', value: '#ffd166' },
-  { name: 'Naranja', value: '#ff8c42' },
+  { name: 'Cian', value: '#00fff2', rgb: '0, 255, 242' },
+  { name: 'Violeta', value: '#b388ff', rgb: '179, 136, 255' },
+  { name: 'Fucsia', value: '#ff4da6', rgb: '255, 77, 166' },
+  { name: 'Azul', value: '#4da6ff', rgb: '77, 166, 255' },
+  { name: 'Dorado', value: '#ffd166', rgb: '255, 209, 102' },
+  { name: 'Naranja', value: '#ff8c42', rgb: '255, 140, 66' },
+  { name: 'Menta', value: '#38ef7d', rgb: '56, 239, 125' },
+  { name: 'Lima', value: '#b8ff4d', rgb: '184, 255, 77' },
+  { name: 'Coral', value: '#ff5e6c', rgb: '255, 94, 108' },
+  { name: 'Sakura', value: '#ff99c8', rgb: '255, 153, 200' },
+  { name: 'Índigo', value: '#7c8cff', rgb: '124, 140, 255' },
+  { name: 'Plateado', value: '#e2e8f0', rgb: '226, 232, 240' },
 ];
 
-function hexToRgbString(hex) {
-  const num = parseInt(hex.slice(1), 16);
-  const r = (num >> 16) & 255;
-  const g = (num >> 8) & 255;
-  const b = num & 255;
-  return `${r}, ${g}, ${b}`;
-}
-
-function applyAccentColor(hex) {
-  const validHex = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : DEFAULT_COLOR;
-  const rgb = hexToRgbString(validHex);
+function applyAccentColor(preset) {
   const root = document.documentElement;
-  root.style.setProperty('--accent', validHex);
-  root.style.setProperty('--accent-rgb', rgb);
-  root.style.setProperty('--accent-ui', `rgba(${rgb}, 0.82)`);
+  root.style.setProperty('--accent', preset.value);
+  root.style.setProperty('--accent-rgb', preset.rgb);
+  root.style.setProperty('--accent-ui', `rgba(${preset.rgb}, 0.82)`);
 }
 
-function getInitialColor() {
+function getInitialPreset() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    return saved && /^#[0-9a-fA-F]{6}$/.test(saved) ? saved : DEFAULT_COLOR;
+    return PRESETS.find((preset) => preset.value === saved) || PRESETS[0];
   } catch {
-    return DEFAULT_COLOR;
+    return PRESETS[0];
   }
 }
 
 export default function ThemePicker() {
   const [open, setOpen] = useState(false);
-  const [color, setColor] = useState(getInitialColor);
+  const [selected, setSelected] = useState(getInitialPreset);
   const pickerRef = useRef(null);
 
   useEffect(() => {
-    applyAccentColor(color);
+    applyAccentColor(selected);
     try {
-      localStorage.setItem(STORAGE_KEY, color);
+      localStorage.setItem(STORAGE_KEY, selected.value);
     } catch {
       // Ignora si el navegador bloquea localStorage
     }
-  }, [color]);
+  }, [selected]);
 
   useEffect(() => {
     if (!open) return;
@@ -83,7 +78,10 @@ export default function ThemePicker() {
         aria-label="Cambiar color de la interfaz"
         onClick={() => setOpen((current) => !current)}
       >
-        <span className="theme-dot" style={{ backgroundColor: color }} />
+        <span
+          className="theme-dot"
+          style={{ backgroundColor: selected.value }}
+        />
         Colores
       </button>
 
@@ -100,31 +98,14 @@ export default function ThemePicker() {
               <button
                 key={preset.value}
                 type="button"
-                className={`theme-swatch ${color.toLowerCase() === preset.value ? 'selected' : ''}`}
+                className={`theme-swatch ${selected.value === preset.value ? 'selected' : ''}`}
                 style={{ backgroundColor: preset.value }}
                 title={preset.name}
                 aria-label={preset.name}
-                onClick={() => setColor(preset.value)}
+                onClick={() => setSelected(preset)}
               />
             ))}
           </div>
-
-          <label className="theme-custom">
-            <span>Personalizado</span>
-            <input
-              type="color"
-              value={color}
-              onChange={(e) => setColor(e.target.value)}
-            />
-          </label>
-
-          <button
-            type="button"
-            className="theme-reset"
-            onClick={() => setColor(DEFAULT_COLOR)}
-          >
-            Restablecer cian
-          </button>
         </div>
       )}
     </div>

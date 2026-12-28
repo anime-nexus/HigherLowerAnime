@@ -27,7 +27,7 @@ export default function App() {
         <Game
           key={gameId}
           difficulty={difficulty}
-          onRestart={() => setGameId(gameId + 1)}
+          onRestart={() => setGameId((prev) => prev + 1)}
           onBackToMenu={() => setIsPlaying(false)}
         />
       ) : (
@@ -117,49 +117,9 @@ function Game({ difficulty, onRestart, onBackToMenu }) {
     }, 650);
   }
 
-  useEffect(() => {
-    function handleKeyDown(e) {
-      
-      if (e.target.closest?.('.theme-picker')) return;
-
-      const key = e.key.toLowerCase();
-
-      if (gameOver && e.key === 'Enter' && !e.repeat) {
-        if (e.target.tagName === 'BUTTON') return;
-        e.preventDefault();
-        onRestart();
-        return;
-      }
-      if (!nextAnime || result || gameOver || error) return;
-
-      if (e.key === 'ArrowUp' || key === 'w') {
-        e.preventDefault();
-        handleGuess('higher');
-      } else if (e.key === 'ArrowDown' || key === 's') {
-        e.preventDefault();
-        handleGuess('lower');
-      }
-    }
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  });
-
   return (
     <div className={`container ${gameOver ? 'is-gameover' : ''}`}>
-      <div className="game-header">
-        {!gameOver && (
-          <button
-            type="button"
-            className="btn-back-menu"
-            disabled={result !== null}
-            onClick={onBackToMenu}
-          >
-            ← Menú
-          </button>
-        )}
-        <h1>Modo {DIFFICULTIES[difficulty].label}</h1>
-      </div>
+      <h1>Modo {DIFFICULTIES[difficulty].label}</h1>
 
       <p>¿Cuál tiene mejor puntaje?</p>
       <p className="streak-badge">
@@ -185,7 +145,7 @@ function Game({ difficulty, onRestart, onBackToMenu }) {
                 src="/Audio/derrota.mp3"
                 autoPlay
                 onLoadedMetadata={(e) => {
-                  e.currentTarget.volume = 0.3;
+                  e.currentTarget.volume = 0.05;
                 }}
               />
 

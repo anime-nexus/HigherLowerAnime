@@ -15,7 +15,7 @@ export default function HighScores({ difficulty }) {
 
   return (
     <section className="high-scores">
-      <h2>Historial de récords - {DIFFICULTIES[difficulty].label}</h2>
+      <h2>Récords · {DIFFICULTIES[difficulty].label}</h2>
       {highScores.length === 0 ? (
         <p className="high-scores-empty">Aún no hay récords.</p>
       ) : (
