@@ -28,6 +28,7 @@ export default function Menu({ difficulty, onSelectDifficulty, onPlay }) {
         </button>
         <button
           type="button"
+          className={showLeaderboard ? 'active' : ''}
           onClick={() => setShowLeaderboard((current) => !current)}
         >
           {showLeaderboard ? 'Ocultar tabla' : 'Tabla de récords'}

@@ -1,22 +1,48 @@
 import './AnimeCard.css';
-export default function AnimeCard({ anime, showScore, onGuess }) {
+
+export default function AnimeCard({
+  anime,
+  showScore,
+  onGuess,
+  result = null,
+  selectedChoice = null,
+  disabled = false,
+}) {
+  function getButtonClass(choice) {
+    const base = `btn-${choice}`;
+    if (!result || selectedChoice !== choice) return base;
+    return `${base} choice-${result}`;
+  }
+
   return (
-    <div className="anime-card">
-      <img src={anime.image} alt={anime.title} />
+    <div className={`anime-card ${result ? `result-${result}` : ''}`}>
+      <div className="card-image">
+        <img src={anime.image} alt={anime.title} />
+      </div>
       <h2>{anime.title}</h2>
       <p className="card-year">Año: {anime.year}</p>
-      {showScore ? (
-        <p className="card-score">Score: {anime.score}</p>
-      ) : (
-        <>
-          <p className="card-score">Score: ???</p>
-          <button type="button" onClick={() => onGuess('higher')}>
-            Higher
+      <p className={result ? `card-score score-${result}` : 'card-score'}>
+        Score: {showScore || result !== null ? anime.score : '???'}
+      </p>
+      {!showScore && (
+        <div className="card-buttons">
+          <button
+            type="button"
+            className={getButtonClass('higher')}
+            disabled={disabled}
+            onClick={() => onGuess('higher')}
+          >
+            ▲ Higher
           </button>
-          <button type="button" onClick={() => onGuess('lower')}>
-            Lower
+          <button
+            type="button"
+            className={getButtonClass('lower')}
+            disabled={disabled}
+            onClick={() => onGuess('lower')}
+          >
+            ▼ Lower
           </button>
-        </>
+        </div>
       )}
     </div>
   );
