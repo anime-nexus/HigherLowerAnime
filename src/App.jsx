@@ -121,7 +121,6 @@ function Game({ difficulty, onRestart, onBackToMenu }) {
     <div className={`container ${gameOver ? 'is-gameover' : ''}`}>
       <h1>Modo {DIFFICULTIES[difficulty].label}</h1>
 
-      <p>¿Cuál tiene mejor puntaje?</p>
       <p className="streak-badge">
         Racha:{' '}
         <span key={streak} className="streak-value">

@@ -19,31 +19,32 @@ export default function AnimeCard({
       <div className="card-image">
         <img src={anime.image} alt={anime.title} />
       </div>
-      <h2>{anime.title}</h2>
-      <p className="card-year">Año: {anime.year}</p>
-      <p className={result ? `card-score score-${result}` : 'card-score'}>
-        Score: {showScore || result !== null ? anime.score : '???'}
-      </p>
-      {!showScore && (
-        <div className="card-buttons">
-          <button
-            type="button"
-            className={getButtonClass('higher')}
-            disabled={disabled}
-            onClick={() => onGuess('higher')}
-          >
-            ▲ Higher
-          </button>
-          <button
-            type="button"
-            className={getButtonClass('lower')}
-            disabled={disabled}
-            onClick={() => onGuess('lower')}
-          >
-            ▼ Lower
-          </button>
-        </div>
-      )}
+      <div className="card-info">
+        <h2>{anime.title}</h2>
+        <p className={result ? `card-score score-${result}` : 'card-score'}>
+          Score: {showScore || result !== null ? anime.score : '???'}
+        </p>
+        {!showScore && (
+          <div className="card-buttons">
+            <button
+              type="button"
+              className={getButtonClass('higher')}
+              disabled={disabled}
+              onClick={() => onGuess('higher')}
+            >
+              ▲ Higher
+            </button>
+            <button
+              type="button"
+              className={getButtonClass('lower')}
+              disabled={disabled}
+              onClick={() => onGuess('lower')}
+            >
+              ▼ Lower
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
