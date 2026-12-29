@@ -1,7 +1,7 @@
 .theme-picker {
   position: fixed;
-  top: 0.75rem;
-  right: max(0.9rem, calc(50% - 294px));
+  top: 1rem;
+  right: max(1rem, calc(50% - 370px));
   z-index: 50;
   display: flex;
   flex-direction: column;
@@ -95,4 +95,25 @@
 .theme-swatch.selected {
   border-color: #fff;
   transform: scale(1.14);
+}
+
+/* Notebooks / pantallas bajas (ej. 1280x720) */
+@media (max-height: 760px) {
+  .theme-picker {
+    top: 0.6rem;
+    right: max(0.9rem, calc(50% - 310px));
+  }
+}
+
+/* Móviles */
+@media (max-width: 720px) {
+  .theme-picker {
+    top: 0.5rem;
+    right: 0.75rem;
+  }
+
+  .theme-toggle {
+    padding: 0.32rem 0.65rem;
+    font-size: 0.78rem;
+  }
 }
